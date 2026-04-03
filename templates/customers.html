@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Customers | RideX TN Pro</title>
+    
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3202/3202926.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3202/3202926.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --accent: #f97316;
+            --bg-body: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-slate: #64748b;
+            --border: #e2e8f0;
+            --success: #22c55e;
+        }
+
+        /* --- GLOBAL RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body {
+            background-color: var(--bg-body);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(14, 165, 233, 0.1) 0, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(249, 115, 22, 0.1) 0, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- MODERN CAPSULE NAVBAR --- */
+        .navbar {
+            position: fixed;
+            top: 20px; left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1100px;
+            height: 65px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            z-index: 5000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: 0.4s ease;
+        }
+
+        .navbar-brand { font-weight: 800; font-size: 18px; letter-spacing: -1px; z-index: 5001; }
+        .navbar-brand span { color: var(--primary); }
+
+        .nav-group { display: flex; align-items: center; gap: 4px; }
+        .navbar a {
+            color: var(--text-slate); text-decoration: none; font-size: 13px; font-weight: 700;
+            padding: 10px 15px; border-radius: 50px; transition: 0.3s;
+        }
+        .navbar a:hover, .navbar a.active { color: var(--text-main); background: rgba(14, 165, 233, 0.1); }
+        
+        .divider { height: 15px; width: 1.5px; background: rgba(0, 0, 0, 0.1); margin: 0 5px; }
+        .menu-toggle { display: none; font-size: 22px; cursor: pointer; z-index: 5001; }
+
+        /* --- MOBILE NAV (3 LINE BAR) --- */
+        @media(max-width: 992px) {
+            .menu-toggle { display: block; }
+            .nav-group {
+                position: fixed;
+                top: 0; left: 0; width: 100%;
+                background: white; flex-direction: column;
+                padding: 90px 0 30px 0; border-radius: 0 0 25px 25px;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+                transform: translateY(-110%);
+                transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+                pointer-events: none;
+            }
+            .nav-group.active { transform: translateY(0); pointer-events: auto; }
+            .navbar a { width: 85%; text-align: center; font-size: 16px; padding: 15px; border-bottom: 1px solid #f1f5f9; }
+            .divider { display: none; }
+            .navbar { width: 95%; height: 60px; border-radius: 50px; top: 15px; }
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .main { padding: 110px 15px 60px; display: flex; justify-content: center; }
+
+        .card {
+            background: var(--card-bg);
+            padding: clamp(15px, 5vw, 40px);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 1100px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid white;
+        }
+
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        h2 { font-size: clamp(20px, 4vw, 26px); font-weight: 800; }
+
+        /* FORM STYLING */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px; background: #f8fafc; padding: 15px;
+            border-radius: 15px; margin-bottom: 25px; border: 1px solid var(--border);
+        }
+
+        .input-group { position: relative; }
+        .input-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-slate); font-size: 14px; }
+
+        input {
+            width: 100%; padding: 12px 12px 12px 42px;
+            background: white; border: 1.5px solid var(--border);
+            border-radius: 10px; font-size: 14px; font-weight: 600; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1); }
+
+        .btn-add {
+            background: #1e293b; color: white; border: none;
+            border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px;
+        }
+        .btn-add:hover { background: var(--primary); transform: translateY(-2px); }
+
+        /* --- RESPONSIVE TABLE --- */
+        .table-wrapper { width: 100%; overflow-x: auto; border-radius: 12px; background: #fff; }
+        table { width: 100%; min-width: 700px; border-collapse: separate; border-spacing: 0 8px; }
+        
+        th { padding: 12px 20px; text-align: left; font-size: 11px; text-transform: uppercase; color: var(--text-slate); font-weight: 800; border-bottom: 1px solid #f1f5f9; }
+        td { padding: 15px 20px; background: #fcfcfc; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; font-size: 14px; font-weight: 600; }
+        td:first-child { border-left: 1px solid #f1f5f9; border-radius: 10px 0 0 10px; }
+        td:last-child { border-right: 1px solid #f1f5f9; border-radius: 0 10px 10px 0; }
+
+        .action-btns { display: flex; gap: 6px; }
+        .btn-edit { color: var(--primary); background: #f0f9ff; border: none; padding: 8px; border-radius: 6px; cursor: pointer; }
+        .btn-delete { color: #ef4444; background: #fef2f2; border: none; padding: 8px; border-radius: 6px; cursor: pointer; }
+
+        footer { text-align: center; padding: 30px; color: white; font-size: 12px; background: #000; margin-top: 30px; }
+
+        /* MOBILE FIXES */
+        @media(max-width: 600px) {
+            .header-flex { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .main { padding-top: 90px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .btn-add { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="mainNav">
+        <div class="navbar-brand">RideX<span> TN Pro</span></div>
+        <div class="menu-toggle" id="menuBtn"><i class="fas fa-bars"></i></div>
+
+        <div class="nav-group" id="navMenu">
+            <a href="/home">Home</a>
+            <span class="divider"></span>
+            <a href="/tracking">Tracking</a>
+            <span class="divider"></span>
+            <a href="/customers" class="active">Customers</a>
+            <span class="divider"></span>
+            <a href="/history">History</a>
+            <span class="divider"></span>
+            <a href="/profile">Profile</a>
+        </div>
+    </nav>
+
+    <div class="main">
+        <div class="card">
+            <div class="header-flex">
+                <h2>Customers 👥</h2>
+                <div style="font-size: 11px; color: var(--success); font-weight: 800; letter-spacing: 1px;">● SYSTEM ONLINE</div>
+            </div>
+
+            <div class="form-grid">
+                <div class="input-group"><i class="fas fa-user"></i><input id="name" placeholder="Name"></div>
+                <div class="input-group"><i class="fas fa-phone"></i><input id="mobile" placeholder="Mobile"></div>
+                <div class="input-group"><i class="fas fa-wallet"></i><input id="amount" placeholder="Amount (₹)"></div>
+                <div class="input-group"><i class="fas fa-map-marker-alt"></i><input id="location" placeholder="Trip Route"></div>
+                <button class="btn-add" onclick="addUser()"><i class="fas fa-plus"></i> Add Customer</button>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 15px;">
+                <i class="fas fa-search"></i>
+                <input id="search" placeholder="Search entries..." onkeyup="searchUser()" style="padding-left: 45px; background: #fff;">
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Name</th><th>Mobile</th><th>Amount</th><th>Route</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>© 2026 RideX Pro Mobility | Built by Yogaraj S</footer>
+
+    <script>
+        // --- MOBILE MENU SCRIPT ---
+        const menuBtn = document.getElementById('menuBtn');
+        const navMenu = document.getElementById('navMenu');
+        const menuIcon = menuBtn.querySelector('i');
+
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navMenu.classList.toggle('active');
+            menuIcon.classList.toggle('fa-bars');
+            menuIcon.classList.toggle('fa-times');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!navMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+                navMenu.classList.remove('active');
+                menuIcon.classList.add('fa-bars');
+                menuIcon.classList.remove('fa-times');
+            }
+        });
+
+        // --- DATA LOGIC ---
+        let allData = [];
+
+        window.onload = function() {
+            loadData();
+            // Auto-fill logic from tracking page
+            const autoAmount = localStorage.getItem('transferAmount');
+            const autoLoc = localStorage.getItem('transferLocation');
+            if (autoAmount) document.getElementById("amount").value = autoAmount;
+            if (autoLoc) document.getElementById("location").value = autoLoc;
+            
+            // Clean up to prevent duplicate fill on refresh
+            localStorage.removeItem('transferAmount');
+            localStorage.removeItem('transferLocation');
+        };
+
+        function loadData(){
+            fetch('/search_customer?q=').then(res=>res.json()).then(data=>{
+                allData = data;
+                showTable();
+            });
+        }
+
+        function showTable(){
+            let body = document.getElementById("tableBody");
+            body.innerHTML = "";
+            allData.forEach(r=>{
+                body.innerHTML += `
+                <tr>
+                    <td style="font-weight:700;">${r[0]}</td>
+                    <td>${r[1]}</td>
+                    <td style="color:var(--success)">₹${r[2]}</td>
+                    <td style="color:var(--text-slate); font-size:13px;">${r[3]}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-edit" onclick="editUser(this)"><i class="fas fa-edit"></i></button>
+                            <button class="btn-delete" onclick="deleteUser('${r[1]}')"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function addUser(){
+            let name = document.getElementById("name").value;
+            let mobile = document.getElementById("mobile").value;
+            let amount = document.getElementById("amount").value;
+            let location = document.getElementById("location").value;
+
+            if(!name || !mobile || !amount || !location) return alert("Machi! Ella fields-ayum fill pannu.");
+
+            fetch('/add_customer',{
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({name, mobile, amount, location})
+            }).then(()=> {
+                ["name","mobile","amount","location"].forEach(id=>document.getElementById(id).value="");
+                loadData();
+            });
+        }
+
+        function deleteUser(mobile){
+            if(confirm("Machi, delete pannidalaama?")) fetch('/delete_customer/'+mobile).then(()=>loadData());
+        }
+
+        function editUser(btn){
+            let cells = btn.closest('tr').children;
+            let name = prompt("Edit Name:", cells[0].innerText);
+            let amount = prompt("Edit Amount:", cells[2].innerText.replace('₹',''));
+            let location = prompt("Edit Location:", cells[3].innerText);
+
+            if(name && amount && location) {
+                fetch('/update_customer',{
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({ name, amount, location, mobile: cells[1].innerText })
+                }).then(()=>loadData());
+            }
+        }
+
+        function searchUser(){
+            let q = document.getElementById("search").value;
+            fetch('/search_customer?q='+q).then(res=>res.json()).then(data=>{ allData = data; showTable(); });
+        }
+
+        // Prevent Mobile Zoom Fix
+        const metaViewport = document.querySelector('meta[name="viewport"]');
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', () => {
+                metaViewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+            });
+        });
+    </script>
+</body>
+</html>

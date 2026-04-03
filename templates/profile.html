@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Professional Profile | RideX TN Pro</title>
+    
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3202/3202926.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3202/3202926.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- PRO DASHBOARD VARIABLES --- */
+        :root {
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.4);
+            --accent: #f97316;
+            --bg-canvas: #f1f5f9;
+            --surface: #ffffff;
+            --text-title: #0f172a;
+            --text-body: #475569;
+            --text-muted: #94a3b8;
+            --border-ui: #e2e8f0;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --nav-height: 70px;
+        }
+
+        /* --- GLOBAL SMOOTHING --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-body);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* --- HERO HEADER BACKGROUND --- */
+        .hero-banner {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 380px;
+            background: linear-gradient(rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.85)), 
+                        url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&q=80&w=2000') center/cover no-repeat;
+            z-index: -1;
+            transition: transform 0.5s ease-out;
+        }
+
+        /* --- ADVANCED CAPSULE NAVBAR --- */
+        .navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 1150px;
+            height: var(--nav-height);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            z-index: 5000;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .navbar-brand {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 22px;
+            letter-spacing: -1px;
+            color: var(--text-title);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar-brand span { color: var(--primary); }
+
+        .nav-group { display: flex; align-items: center; gap: 4px; }
+
+        .navbar a {
+            color: var(--text-body);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 50px;
+            transition: 0.3s ease;
+        }
+
+        .navbar a:hover, .navbar a.active {
+            color: var(--primary);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .divider {
+            height: 20px;
+            width: 1.5px;
+            background: rgba(0,0,0,0.06);
+            margin: 0 10px;
+        }
+
+        /* Mobile Menu Toggle Icon */
+        .menu-toggle {
+            display: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-title);
+            z-index: 5001;
+        }
+
+        /* --- MOBILE NAVIGATION --- */
+        @media (max-width: 1024px) {
+            .menu-toggle { display: block; }
+            
+            .nav-group {
+                position: fixed;
+                top: 0; left: 0;
+                width: 100%;
+                height: auto;
+                background: var(--surface);
+                flex-direction: column;
+                padding: 110px 0 40px 0;
+                border-radius: 0 0 32px 32px;
+                box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+                transform: translateY(-110%);
+                transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+                pointer-events: none;
+            }
+
+            .nav-group.active {
+                transform: translateY(0);
+                pointer-events: auto;
+            }
+
+            .navbar a {
+                width: 85%;
+                text-align: center;
+                padding: 18px;
+                font-size: 17px;
+                border-bottom: 1px solid var(--border-ui);
+            }
+
+            .divider { display: none; }
+            .navbar { width: 95%; height: 62px; top: 15px; }
+        }
+
+        /* --- PROFILE CARD ARCHITECTURE --- */
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 140px 15px 80px;
+            position: relative;
+        }
+
+        .profile-card {
+            width: 100%;
+            max-width: 850px;
+            background: var(--surface);
+            margin-top: 150px;
+            padding: 100px 40px 50px;
+            border-radius: 30px;
+            box-shadow: 0 30px 60px -12px rgba(0,0,0,0.12);
+            border: 1px solid rgba(255,255,255,0.7);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Floating Profile Image */
+        .img-container {
+            position: absolute;
+            top: -90px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 180px;
+            z-index: 20;
+        }
+
+        .profile-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 8px solid var(--surface);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            background: #eee;
+            transition: transform 0.4s ease;
+        }
+
+        .profile-avatar:hover { transform: scale(1.05); }
+
+        .status-badge {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: var(--success);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 4px solid var(--surface);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Identity Info */
+        .profile-info h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--text-title);
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        .profile-info .tagline {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            display: block;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+            padding: 20px 0;
+            border-top: 1px solid var(--border-ui);
+            border-bottom: 1px solid var(--border-ui);
+        }
+
+        .detail-item { text-align: center; }
+        .detail-item span { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+        .detail-item p { font-size: 16px; font-weight: 600; color: var(--text-title); }
+
+        /* --- FORM & INTERACTIVE ELEMENTS --- */
+        .action-form {
+            max-width: 450px;
+            margin: 0 auto 30px;
+            text-align: left;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+            margin-left: 5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            background: #f8fafc;
+            border: 2.5px solid #f1f5f9;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-title);
+            outline: none;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input:focus {
+            background: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 5px var(--primary-glow);
+        }
+
+        input[type="file"] {
+            padding: 12px;
+            background: transparent;
+            border: 2px dashed var(--border-ui);
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-prime {
+            width: 100%;
+            padding: 18px;
+            background: #0f172a;
+            color: #fff;
+            border: none;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.4s;
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.15);
+        }
+
+        .btn-prime:hover {
+            background: #1e293b;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(15, 23, 42, 0.25);
+        }
+
+        .btn-prime.sky {
+            background: var(--primary);
+            box-shadow: 0 10px 20px var(--primary-glow);
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 2.5px solid var(--danger);
+            color: var(--danger);
+            padding: 15px;
+            border-radius: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            max-width: 450px;
+            margin-top: 10px;
+        }
+
+        .btn-logout:hover {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.2);
+        }
+
+        /* --- SOCIAL IDENTITY WRAPPER --- */
+        .social-dock {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .dock-item {
+            width: 54px;
+            height: 54px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f8fafc;
+            color: var(--text-slate);
+            border-radius: 18px;
+            text-decoration: none;
+            font-size: 22px;
+            border: 1px solid var(--border-ui);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .dock-item:hover {
+            transform: translateY(-8px) rotate(5deg);
+            color: white;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .dock-item.ig:hover { background: linear-gradient(45deg, #f09433, #bc1888); border-color: #bc1888; }
+        .dock-item.ln:hover { background: #0A66C2; border-color: #0A66C2; }
+        .dock-item.gh:hover { background: #181717; border-color: #181717; }
+
+        /* --- FOOTER ARCHITECTURE --- */
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 80px 5% 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .footer-logo { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 28px; color: #fff; margin-bottom: 15px; }
+        .footer-logo span { color: var(--primary); }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 25px 0;
+            font-size: 14px;
+        }
+
+        .footer-links a { color: #64748b; text-decoration: none; transition: 0.3s; }
+        .footer-links a:hover { color: #fff; }
+
+        .copyright {
+            border-top: 1px solid #1e293b;
+            padding-top: 30px;
+            font-size: 13px;
+        }
+
+        /* --- MOBILE OPTIMIZATION --- */
+        @media(max-width: 768px) {
+            .profile-card { padding: 80px 20px 40px; margin-top: 130px; }
+            .img-container { width: 140px; height: 140px; top: -70px; }
+            .profile-info h2 { font-size: 26px; }
+            .detail-row { gap: 15px; flex-wrap: wrap; }
+            .navbar { padding: 0 20px; }
+        }
+
+        @media (max-height: 700px) {
+            .hero-banner { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-banner" id="banner"></div>
+
+    <nav class="navbar" id="mainNav">
+        <div class="navbar-brand">
+            RideX<span> TN Pro</span>
+        </div>
+        
+        <div class="menu-toggle" id="menuBtn">
+            <i class="fas fa-bars-staggered"></i>
+        </div>
+
+        <div class="nav-group" id="navMenu">
+            <a href="/home">Home Dashboard</a>
+            <span class="divider"></span>
+            <a href="/tracking">Real-time Map</a>
+            <span class="divider"></span>
+            <a href="/customers">Client Database</a>
+            <span class="divider"></span>
+            <a href="/history">Trip History</a>
+            <span class="divider"></span>
+            <a href="/profile" class="active">My Profile</a>
+        </div>
+    </nav>
+
+    <main class="main-wrapper">
+        <div class="profile-card">
+            
+            <div class="img-container">
+                <img src="/static/uploads/{{ user[4] if user[4] else 'default.png' }}" class="profile-avatar" alt="User Profile">
+                <div class="status-badge" title="Active Account"></div>
+            </div>
+
+            <div class="profile-info">
+                <span class="tagline">System Administrator</span>
+                <h2>{{ user[1] }}</h2>
+                <p><i class="far fa-envelope" style="margin-right: 6px;"></i> {{ user[2] }}</p>
+
+                <div class="detail-row">
+                    <div class="detail-item">
+                        <span>Rank</span>
+                        <p>TN Pro Elite</p>
+                    </div>
+                    <div class="detail-item">
+                        <span>District</span>
+                        <p>Tiruppur</p>
+                    </div>
+                    <div class="detail-item">
+                        <span>Since</span>
+                        <p>2026</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-form">
+                <span class="form-label">Update Profile Identity</span>
+                <form action="/upload" method="POST" enctype="multipart/form-data">
+                    <div class="input-wrapper">
+                        <i class="fas fa-camera"></i>
+                        <input type="file" name="file" required>
+                    </div>
+                    <button type="submit" class="btn-prime">Upload New Media</button>
+                </form>
+
+                <hr style="border: none; height: 1px; background: var(--border-ui); margin: 30px 0;">
+
+                <span class="form-label">Security Settings</span>
+                <form action="/change_password" method="POST">
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" placeholder="Enter Secure Password" required>
+                    </div>
+                    <button type="submit" class="btn-prime sky">Update Password</button>
+                </form>
+            </div>
+
+            <button class="btn-logout" onclick="triggerLogout()">
+                <i class="fas fa-power-off" style="margin-right: 8px;"></i> Logout Securely
+            </button>
+
+            <div class="social-dock">
+                <a href="https://www.instagram.com/_syr_1024_/" class="dock-item ig" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.linkedin.com/in/yogaraj-s2005/" class="dock-item ln" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                <a href="https://github.com/syogaraj2005" class="dock-item gh" target="_blank"><i class="fab fa-github"></i></a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-logo">RideX<span> TN Pro</span></div>
+        <p>Premium Mobility & Logistics Management Solution for modern Tamil Nadu infrastructure. Engineered for speed and reliability.</p>
+        
+        <div class="footer-links">
+            <a href="/home">Terms of Service</a>
+            <a href="/home">Privacy Policy</a>
+            <a href="/home">API Documentation</a>
+        </div>
+
+        <div class="copyright">
+            &copy; 2026 RideX Pro Mobility System | Engineered by <strong>Yogaraj S.</strong>
+        </div>
+    </footer>
+
+    <script>
+        // --- MOBILE NAVIGATION TOGGLE ---
+        const menuBtn = document.getElementById('menuBtn');
+        const navMenu = document.getElementById('navMenu');
+        const menuIcon = menuBtn.querySelector('i');
+
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navMenu.classList.toggle('active');
+            
+            // Icon Transformation logic
+            if (navMenu.classList.contains('active')) {
+                menuIcon.classList.replace('fa-bars-staggered', 'fa-times');
+                menuIcon.style.transform = 'rotate(90deg)';
+            } else {
+                menuIcon.classList.replace('fa-times', 'fa-bars-staggered');
+                menuIcon.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        // Close menu when clicking backdrop
+        document.addEventListener('click', (e) => {
+            if (!navMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+                navMenu.classList.remove('active');
+                menuIcon.classList.replace('fa-times', 'fa-bars-staggered');
+                menuIcon.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        // --- DYNAMIC NAVBAR & PARALLAX EFFECT ---
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('mainNav');
+            const banner = document.getElementById('banner');
+            let scrollVal = window.scrollY;
+
+            // Parallax movement for hero image
+            banner.style.transform = `translateY(${scrollVal * 0.4}px)`;
+
+            // Navbar adaptation
+            if (scrollVal > 60) {
+                nav.style.height = '62px';
+                nav.style.top = '10px';
+                nav.style.background = 'rgba(255, 255, 255, 0.98)';
+                nav.style.boxShadow = '0 15px 40px rgba(0,0,0,0.12)';
+            } else {
+                nav.style.height = '70px';
+                nav.style.top = '20px';
+                nav.style.background = 'rgba(255, 255, 255, 0.8)';
+                nav.style.boxShadow = '0 12px 35px rgba(0, 0, 0, 0.08)';
+            }
+        });
+
+        // --- SECURE LOGOUT LOGIC ---
+        function triggerLogout() {
+            // High-end confirm animation (Native browser for reliability)
+            const confirmLogout = confirm("Machi! Account-a logout pannidalaama? Current session close aagidum.");
+            if (confirmLogout) {
+                // Potential loading state
+                document.body.style.opacity = '0.5';
+                window.location.href = "/logout";
+            }
+        }
+
+        // --- FORM FEEDBACK SIMULATION ---
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', () => {
+                const btn = form.querySelector('button');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                btn.style.pointerEvents = 'none';
+            });
+        });
+
+        // Prevent Mobile Zoom Fix
+        const metaViewport = document.querySelector('meta[name="viewport"]');
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', () => {
+                metaViewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+            });
+        });
+    </script>
+
+</body>
+</html>

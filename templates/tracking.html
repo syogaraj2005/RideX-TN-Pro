@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RideX TN Pro | Real Road Tracking 🛰️</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3202/3202926.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3202/3202926.png">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #38bdf8;
+            --accent: #ff5722;
+            --success: #22c55e;
+            --bg-body: #f1f5f9;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg-body); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+        /* --- MODERN CAPSULE NAVBAR --- */
+        .navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1100px;
+            height: 65px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s ease;
+        }
+
+        .navbar-brand { font-weight: 800; font-size: 20px; letter-spacing: -1px; z-index: 3001; }
+        .navbar-brand span { color: var(--primary); }
+
+        .nav-group { display: flex; align-items: center; gap: 5px; }
+        .navbar a {
+            color: #1e293b; text-decoration: none; font-size: 13px; font-weight: 700;
+            padding: 10px 18px; border-radius: 50px; transition: 0.3s;
+        }
+        .navbar a:hover { color: var(--primary); background: rgba(56, 189, 248, 0.1); }
+        
+        .divider { height: 15px; width: 1px; background: rgba(0, 0, 0, 0.1); margin: 0 8px; }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle { display: none; font-size: 22px; cursor: pointer; z-index: 3001; }
+
+        /* --- MOBILE NAV LOGIC (ADDED) --- */
+        @media(max-width: 992px) {
+            .menu-toggle { display: block; }
+            .nav-group {
+                position: fixed;
+                top: 0; left: 0; width: 100%;
+                background: rgba(255, 255, 255, 0.98);
+                flex-direction: column;
+                padding: 100px 0 30px 0;
+                border-radius: 0 0 30px 30px;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+                transform: translateY(-110%);
+                transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+                pointer-events: none;
+            }
+            .nav-group.active { transform: translateY(0); pointer-events: auto; }
+            .navbar a { width: 80%; text-align: center; font-size: 16px; padding: 15px; border-bottom: 1px solid #f1f5f9; }
+            .divider { display: none; }
+            .navbar { width: 95%; border-radius: 50px; top: 15px; }
+        }
+
+        /* --- DASHBOARD LAYOUT --- */
+        .dashboard-wrapper { display: flex; flex: 1; margin-top: 0; height: 100vh; }
+
+        .sidebar {
+            width: 400px; background: white; padding: 110px 25px 25px 25px; 
+            border-right: 1px solid #e2e8f0; overflow-y: auto; 
+            display: flex; flex-direction: column; gap: 15px; z-index: 1001;
+        }
+        .sidebar-title { font-size: 22px; font-weight: 800; color: #1e293b; border-left: 5px solid var(--accent); padding-left: 10px; }
+
+        .card-search { background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; }
+        .input-item { margin-bottom: 12px; }
+        .input-item label { display: block; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 5px; }
+        input[list] { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 600; outline: none; }
+
+        .btn-action { 
+            width: 100%; padding: 15px; background: #000; color: white; border: none; 
+            border-radius: 8px; font-weight: 800; cursor: pointer; text-transform: uppercase;
+            transition: 0.3s; margin-bottom: 5px;
+        }
+
+        .amount-card {
+            background: #f0fdf4; border: 1px solid #dcfce7; padding: 15px; border-radius: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .amount-card span { font-weight: 800; color: var(--success); font-size: 20px; }
+
+        .card-stats {
+            background: #fff; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+        }
+        .stat-group label { display: block; font-size: 9px; color: #94a3b8; font-weight: 800; text-transform: uppercase; }
+        .stat-group span { font-size: 14px; font-weight: 700; color: #1e293b; }
+
+        .btn-go {
+            width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none;
+            border-radius: 8px; font-weight: 800; cursor: pointer; text-transform: uppercase;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+
+        .map-section { flex: 1; position: relative; z-index: 1; }
+        #map { width: 100%; height: 100%; }
+
+        /* --- MOBILE LAYOUT ADJUSTMENTS (ADDED) --- */
+        @media(max-width: 850px) {
+            .dashboard-wrapper { flex-direction: column; overflow-y: auto; }
+            .sidebar { width: 100%; height: auto; padding-top: 100px; order: 2; border-right: none; }
+            .map-section { height: 350px; order: 1; flex: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar" id="mainNav">
+        <div class="navbar-brand">RideX<span> TN Pro</span></div>
+        
+        <div class="menu-toggle" id="menuBtn">
+            <i class="fas fa-bars"></i>
+        </div>
+
+        <div class="nav-group" id="navMenu">
+            <a href="/home">Home</a>
+            <span class="divider"></span>
+            <a href="/tracking">Tracking</a>
+            <span class="divider"></span>
+            <a href="/customers">Customers</a>
+            <span class="divider"></span>
+            <a href="/history">History</a>
+            <span class="divider"></span>
+            <a href="/profile">Profile</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <div class="sidebar">
+            <h2 class="sidebar-title">TN Logistics 🚗</h2>
+            
+            <div class="card-search">
+                <div class="input-item">
+                    <label>Starting Point</label>
+                    <input list="districts" id="sourceInput" value="Tiruppur" placeholder="Search District...">
+                </div>
+                <div class="input-item">
+                    <label>Destination</label>
+                    <input list="districts" id="destInput" placeholder="Search District...">
+                </div>
+                <button class="btn-action" onclick="trackLiveTN()">Calculate Road Route</button>
+            </div>
+
+            <datalist id="districts">
+                <option value="Ariyalur"> <option value="Chengalpattu"> <option value="Chennai">
+                <option value="Coimbatore"> <option value="Cuddalore"> <option value="Dharmapuri">
+                <option value="Dindigul"> <option value="Erode"> <option value="Kallakurichi">
+                <option value="Kanchipuram"> <option value="Kanyakumari"> <option value="Karur">
+                <option value="Krishnagiri"> <option value="Madurai"> <option value="Mayiladuthurai">
+                <option value="Nagapattinam"> <option value="Namakkal"> <option value="Nilgiris">
+                <option value="Perambalur"> <option value="Pudukkottai"> <option value="Ramanathapuram">
+                <option value="Ranipet"> <option value="Salem"> <option value="Sivagangai">
+                <option value="Tenkasi"> <option value="Thanjavur"> <option value="Theni">
+                <option value="Thoothukudi"> <option value="Tiruchirappalli"> <option value="Tirunelveli">
+                <option value="Tirupattur"> <option value="Tiruppur"> <option value="Tiruvallur">
+                <option value="Tiruvannamalai"> <option value="Tiruvarur"> <option value="Vellore">
+                <option value="Villupuram"> <option value="Virudhunagar">
+            </datalist>
+
+            <div class="amount-card">
+                <label style="font-size: 10px; font-weight: 800; color: #166534;">TOTAL FARE (₹15/KM)</label>
+                <span id="amount-ui">₹ 0</span>
+            </div>
+
+            <div class="card-stats">
+                <div class="stat-group" style="grid-column: span 2;">
+                    <label>Trip Info</label><span id="route-ui">Tiruppur Ready...</span>
+                </div>
+                <div class="stat-group">
+                    <label><i class="fas fa-road stat-icon"></i> Distance</label><span id="dist-ui">--- Km</span>
+                </div>
+                <div class="stat-group">
+                    <label><i class="fas fa-tachometer-alt stat-icon"></i> Avg Speed</label><span id="speed-ui">0 Km/h</span>
+                </div>
+                <div class="stat-group">
+                    <label><i class="fas fa-hourglass-half stat-icon"></i> ETA</label><span id="eta-ui">--- mins</span>
+                </div>
+                <div class="stat-group">
+                    <label><i class="fas fa-gas-pump stat-icon"></i> Fuel</label><span id="fuel-ui">--- L</span>
+                </div>
+            </div>
+
+            <button class="btn-go" onclick="goToCustomers()">
+                Go to Customers <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <div class="map-section"><div id="map"></div></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+    <script>
+        // MOBILE MENU SCRIPT (ADDED)
+        const menuBtn = document.getElementById('menuBtn');
+        const navMenu = document.getElementById('navMenu');
+        const menuIcon = menuBtn.querySelector('i');
+
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navMenu.classList.toggle('active');
+            menuIcon.classList.toggle('fa-bars');
+            menuIcon.classList.toggle('fa-times');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!navMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+                navMenu.classList.remove('active');
+                menuIcon.classList.add('fa-bars');
+                menuIcon.classList.remove('fa-times');
+            }
+        });
+
+        // LEAFLET MAP LOGIC (UNTOUCHED)
+        var isCalculated = false; 
+        const coords = {
+            "Ariyalur": [11.1401, 79.0747], "Chengalpattu": [12.6841, 79.9836], "Chennai": [13.0827, 80.2707],
+            "Coimbatore": [11.0168, 76.9558], "Cuddalore": [11.7480, 79.7714], "Dharmapuri": [12.1211, 78.1582],
+            "Dindigul": [10.3673, 77.9803], "Erode": [11.3410, 77.7172], "Kallakurichi": [11.7385, 78.9639],
+            "Kanchipuram": [12.8342, 79.7036], "Kanyakumari": [8.0883, 77.5385], "Karur": [10.9601, 78.0766],
+            "Krishnagiri": [12.5186, 78.2137], "Madurai": [9.9252, 78.1198], "Mayiladuthurai": [11.1085, 79.6521],
+            "Nagapattinam": [10.7672, 79.8444], "Namakkal": [11.2189, 78.1672], "Nilgiris": [11.4102, 76.6950],
+            "Perambalur": [11.2342, 78.8820], "Pudukkottai": [10.3797, 78.8208], "Ramanathapuram": [9.3639, 78.8395],
+            "Ranipet": [12.9270, 79.3330], "Salem": [11.6643, 78.1460], "Sivagangai": [9.8433, 78.4809],
+            "Tenkasi": [8.9591, 77.3151], "Thanjavur": [10.7870, 79.1378], "Theni": [10.0104, 77.4768],
+            "Thoothukudi": [8.7642, 78.1348], "Tiruchirappalli": [10.7905, 78.7047], "Tirunelveli": [8.7139, 77.7567],
+            "Tirupattur": [12.4934, 78.5678], "Tiruppur": [11.1085, 77.3411], "Tiruvallur": [13.1394, 79.9073],
+            "Tiruvannamalai": [12.2274, 79.0747], "Tiruvarur": [10.7731, 79.6353], "Vellore": [12.9165, 79.1325],
+            "Villupuram": [11.9391, 79.4895], "Virudhunagar": [9.5872, 77.9515]
+        };
+
+        const map = L.map('map', { zoomControl: false }).setView([11.1085, 77.3411], 9);
+        L.tileLayer('http://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] }).addTo(map);
+
+        const carIcon = L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/3082/3082349.png', iconSize: [40, 40], iconAnchor: [20, 20] });
+        let marker = L.marker([11.1085, 77.3411], { icon: carIcon }).addTo(map);
+        let routingControl = null;
+
+        function goToCustomers() {
+            if (isCalculated) { window.location.href = '/customers'; } 
+            else { alert("Click 'Calculate Route' first! 🚗💨"); }
+        }
+
+        function trackLiveTN() {
+            const src = document.getElementById('sourceInput').value;
+            const dest = document.getElementById('destInput').value;
+            if(!coords[src] || !coords[dest]) { alert("Machi! Correct district select pannu."); return; }
+
+            if (routingControl) map.removeControl(routingControl);
+
+            routingControl = L.Routing.control({
+                waypoints: [L.latLng(coords[src]), L.latLng(coords[dest])],
+                show: false,
+                lineOptions: { styles: [{ color: '#2563eb', weight: 6, opacity: 0.8 }] },
+                createMarker: function() { return null; }
+            }).on('routesfound', function(e) {
+                const summary = e.routes[0].summary;
+                const dist = summary.totalDistance / 1000;
+                const fare = Math.round(dist * 15);
+                
+                const locationString = src + " to " + dest;
+
+                document.getElementById('route-ui').innerText = locationString;
+                document.getElementById('dist-ui').innerText = dist.toFixed(1) + " Km";
+                document.getElementById('amount-ui').innerText = "₹ " + fare.toLocaleString('en-IN');
+                document.getElementById('eta-ui').innerText = Math.round(summary.totalTime / 60) + " mins";
+                document.getElementById('fuel-ui').innerText = (dist / 12).toFixed(1) + " L";
+                document.getElementById('speed-ui').innerText = "75 Km/h";
+
+                localStorage.setItem('transferAmount', fare);
+                localStorage.setItem('transferLocation', locationString);
+
+                isCalculated = true; 
+                marker.setLatLng(coords[src]);
+                map.flyTo(coords[src], 8);
+            }).addTo(map);
+        }
+    </script>
+</body>
+</html>
